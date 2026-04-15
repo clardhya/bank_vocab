@@ -76,14 +76,24 @@
 
     const rows = text.trim().split("\n").slice(1);
 
-    vocabData = rows.map(row => {
-      const cols = row.split(",");
-      return {
-        word: cols[0]?.trim() || "",
-        meaning: cols[1]?.trim() || "",
-        example: cols[2]?.trim() || ""
-      };
-    });
+  const rawData = rows.map(row => {
+    const cols = row.split(",");
+    return {
+      word: cols[0]?.trim().toLowerCase(),
+      meaning: cols[1]?.trim(),
+      example: cols[2]?.trim()
+    };
+  });
+
+// 🔥 REMOVE DUPLICATE
+const uniqueMap = new Map();
+
+rawData.forEach(item => {
+  const key = item.word + item.meaning + item.example;
+  uniqueMap.set(key, item);
+});
+
+vocabData = Array.from(uniqueMap.values());
 
     renderTable(vocabData);
   }
