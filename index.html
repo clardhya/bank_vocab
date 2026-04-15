@@ -42,6 +42,13 @@
 
   <h1>📚 My Vocabulary Bank</h1>
 
+  <form id="vocabForm">
+    <input type="text" id="word" placeholder="Word" required>
+    <input type="text" id="meaning" placeholder="Meaning" required>
+    <input type="text" id="example" placeholder="Example" required>
+    <button type="submit">Add Vocab</button>
+  </form>
+  
   <input type="text" id="search" placeholder="Search vocabulary...">
 
   <table>
@@ -55,58 +62,93 @@
     <tbody id="vocabTable"></tbody>
   </table>
 
-  <script>
-    // 🔥 GANTI DENGAN LINK GOOGLE SHEETS KAMU (CSV)
-    const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRlKY9QjANtACpeh_x12V7vLz2s3IQJJFQbqPgoARD1IhJQvV8iF7qTEHxNMSHzDoF3ycSm6D_uEmzs/pub?output=csv";
+<script>
+  const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRlKY9QjANtACpeh_x12V7vLz2s3IQJJFQbqPgoARD1IhJQvV8iF7qTEHxNMSHzDoF3ycSm6D_uEmzs/pub?output=csv";
 
-    let vocabData = [];
+  // 🔥 GANTI DENGAN LINK API APPS SCRIPT LU
+  const apiURL = "https://script.google.com/macros/s/AKfycbyLoF0XkqoKc34iBm67H3kKWs-BnD34-kWAPlqt_gaKormh-IOsnHxpEeh2RjSFQv4JrQ/exec";
 
-    async function fetchData() {
-      const res = await fetch(sheetURL);
-      const text = await res.text();
+  let vocabData = [];
 
-      const rows = text.split("\n").slice(1);
-      vocabData = rows.map(row => {
-        const cols = row.split(",");
-        return {
-          word: cols[0],
-          meaning: cols[1],
-          example: cols[2]
-        };
-      });
+  async function fetchData() {
+    const res = await fetch(sheetURL);
+    const text = await res.text();
 
-      renderTable(vocabData);
-    }
+    const rows = text.trim().split("\n").slice(1);
 
-    function renderTable(data) {
-      const table = document.getElementById("vocabTable");
-      table.innerHTML = "";
-
-      data.forEach(item => {
-        const row = `
-          <tr>
-            <td>${item.word}</td>
-            <td>${item.meaning}</td>
-            <td>${item.example}</td>
-          </tr>
-        `;
-        table.innerHTML += row;
-      });
-    }
-
-    document.getElementById("search").addEventListener("input", function(e) {
-      const keyword = e.target.value.toLowerCase();
-
-      const filtered = vocabData.filter(item =>
-        item.word.toLowerCase().includes(keyword) ||
-        item.meaning.toLowerCase().includes(keyword)
-      );
-
-      renderTable(filtered);
+    vocabData = rows.map(row => {
+      const cols = row.split(",");
+      return {
+        word: cols[0]?.trim() || "",
+        meaning: cols[1]?.trim() || "",
+        example: cols[2]?.trim() || ""
+      };
     });
 
-    fetchData();
-  </script>
+    renderTable(vocabData);
+  }
+
+  function renderTable(data) {
+    const table = document.getElementById("vocabTable");
+    table.innerHTML = "";
+
+    data.forEach(item => {
+      const row = `
+        <tr>
+          <td>${item.word}</td>
+          <td>${item.meaning}</td>
+          <td>${item.example}</td>
+        </tr>
+      `;
+      table.innerHTML += row;
+    });
+  }
+
+  // 🔍 SEARCH
+  document.getElementById("search").addEventListener("input", function(e) {
+    const keyword = e.target.value.toLowerCase();
+
+    const filtered = vocabData.filter(item =>
+      item.word.toLowerCase().includes(keyword) ||
+      item.meaning.toLowerCase().includes(keyword)
+    );
+
+    renderTable(filtered);
+  });
+
+  // 🔥 FORM SUBMIT (INI YANG LU BUTUH)
+  const form = document.getElementById("vocabForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      word: document.getElementById("word").value,
+      meaning: document.getElementById("meaning").value,
+      example: document.getElementById("example").value
+    };
+
+    try {
+      await fetch(apiURL, {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+
+      alert("✅ Vocab added!");
+      form.reset();
+
+      // refresh data
+      setTimeout(fetchData, 1000);
+
+    } catch (err) {
+      alert("❌ Error adding vocab");
+      console.error(err);
+    }
+  });
+
+  // LOAD AWAL
+  fetchData();
+</script>
 
 </body>
 </html>
