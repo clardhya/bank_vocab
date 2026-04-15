@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Vocabulary Bank</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      border: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+    }
+    th {
+      background: #1e293b;
+    }
+    tr:hover {
+      background: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📚 My Vocabulary Bank</h1>
+
+  <input type="text" id="search" placeholder="Search vocabulary...">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Word</th>
+        <th>Meaning</th>
+        <th>Example</th>
+      </tr>
+    </thead>
+    <tbody id="vocabTable"></tbody>
+  </table>
+
+  <script>
+    // 🔥 GANTI DENGAN LINK GOOGLE SHEETS KAMU (CSV)
+    const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRlKY9QjANtACpeh_x12V7vLz2s3IQJJFQbqPgoARD1IhJQvV8iF7qTEHxNMSHzDoF3ycSm6D_uEmzs/pub?output=csv";
+
+    let vocabData = [];
+
+    async function fetchData() {
+      const res = await fetch(sheetURL);
+      const text = await res.text();
+
+      const rows = text.split("\n").slice(1);
+      vocabData = rows.map(row => {
+        const cols = row.split(",");
+        return {
+          word: cols[0],
+          meaning: cols[1],
+          example: cols[2]
+        };
+      });
+
+      renderTable(vocabData);
+    }
+
+    function renderTable(data) {
+      const table = document.getElementById("vocabTable");
+      table.innerHTML = "";
+
+      data.forEach(item => {
+        const row = `
+          <tr>
+            <td>${item.word}</td>
+            <td>${item.meaning}</td>
+            <td>${item.example}</td>
+          </tr>
+        `;
+        table.innerHTML += row;
+      });
+    }
+
+    document.getElementById("search").addEventListener("input", function(e) {
+      const keyword = e.target.value.toLowerCase();
+
+      const filtered = vocabData.filter(item =>
+        item.word.toLowerCase().includes(keyword) ||
+        item.meaning.toLowerCase().includes(keyword)
+      );
+
+      renderTable(filtered);
+    });
+
+    fetchData();
+  </script>
+
+</body>
+</html>
